@@ -1,3 +1,12 @@
+const buttons = document.querySelectorAll('button.btn-game');
+let message = '';
+let humanScore = 0;
+let computerScore = 0;
+
+let humanSelection;
+let computerSelection;
+
+
 // Get a random number from 1-3 and assign to computer
 function getComputerChoice() {
    let roll = Math.floor(Math.random() * 3);
@@ -12,72 +21,83 @@ function getComputerChoice() {
     }
 }
 
-// Get the user choice
-function getHumanChoice() {
-    let choice = prompt("Please enter rock, paper or scissors: ");
-    return choice.toLowerCase();
-}
+// Logic for one round of game play
+function playRound(humanChoice, computerChoice) {
 
-function playGame() {
-    let humanScore = 0;
-    let computerScore = 0;
-    let humanSelection;
-    let computerSelection;
-
-    // Logic for one round of game play
-    function playRound(humanChoice, computerChoice) {
-        if (humanChoice === computerChoice) {
-            console.log(`It's a tie.`)
-        }
-        else {
+    if (humanChoice === computerChoice) {
+        message = "It's a tie.";
+    }
+    else {
             switch (humanChoice) {
                 case "rock":
                     if (computerChoice == 'paper') {
                         computerScore += 1;
-                        console.log("You lose! Paper beats rock.");
+                        message = "You lose! Paper beats rock.";
                     }
                     else {
                         humanScore += 1;
-                        console.log("You win! Rock beats scissors.");
+                        message = "You win! Rock beats scissors.";
                     }
                     break;
                 case "paper":
                     if (computerChoice == 'rock') {
                         humanScore += 1;
-                        console.log("You win! Paper beats rock.");
+                        message = "You win! Paper beats rock.";
                     }
                     else {
                         computerScore += 1;
-                        console.log("You lose! Scissors beats paper.");
+                        message = "You lose! Scissors beats paper.";
                     }
                     break;
                 case "scissors":
                     if (computerChoice == 'rock') {
                         computerScore += 1;
-                        console.log("You lose! Rock beats scissors.");
+                        message = "You lose! Rock beats scissors.";
                     }
                     else {
                         humanScore += 1;
-                        console.log("You win! Scissors beats paper.");
+                        message = "You win! Scissors beats paper."
                     }
                     break;    
 
             }
-        }
     }
+    let choiceDisplay = document.querySelector("#choices");
+    choiceDisplay.textContent = "Your Choice: " + humanChoice + " — " + " Computer Choice: " + computerChoice;
 
-    // Play 5 rounds
-    for (let i=0; i < 5; i++) {
-        humanSelection = getHumanChoice();
-        computerSelection = getComputerChoice();
+    let scoreMessage = document.querySelector("#messageArea");
+    scoreMessage.textContent = message;
 
-        console.log(`Human: ${humanSelection} - Computer: ${computerSelection}`);
-
-        playRound(humanSelection, computerSelection);
-    }
-
-    console.log(`FINAL SCORE - Human: ${humanScore} Computer: ${computerScore}`);
+    let scoreTotal = document.querySelector("#scoreArea");
+    scoreTotal.textContent = "You: " + humanScore + " — " + " Computer: " + computerScore;
 
 }
 
-playGame();
+//Display message when a final score of 5 is reached
+function displayFinalScore(roundHumanScore, roundComputerScore) {
+    const container = document.querySelector("#container");
+    const finalScoreMessage = document.createElement("div");
+
+    if (roundHumanScore == 5 || roundComputerScore == 5) {
+        container.appendChild(finalScoreMessage);
+        finalScoreMessage.classList.add("winner");
+    }
+
+    if (roundHumanScore == 5) {
+        finalScoreMessage.textContent = "You win!";        
+    }
+    else if (roundComputerScore == 5) {
+        finalScoreMessage.textContent = "Computer wins!"
+    }
+};
+
+buttons.forEach((button) => {
+    button.addEventListener("click", () =>{
+        humanSelection = button.id;
+        computerSelection = getComputerChoice();
+        console.log(button.id + " choice")
+        playRound(humanSelection, computerSelection);
+        displayFinalScore(humanScore, computerScore);
+    });
+});
+
